@@ -1,0 +1,25 @@
+diff --git a/libfprint/tod/tod-shared-loader.c b/libfprint/tod/tod-shared-loader.c
+index 72647552..b2150ad9 100644
+--- a/libfprint/tod/tod-shared-loader.c
++++ b/libfprint/tod/tod-shared-loader.c
+@@ -137,6 +137,20 @@ tod_shared_drivers_register (void)
+             goodix_tod_wrapper_init (cls);
+         }
+ 
++      /* Legacy TOD drivers predate libfprint's thermal model and leave
++       * temp_hot_seconds at zero, which libfprint interprets as "use the
++       * default 3 min hot / 9 min cold model". Such drivers cannot report
++       * temperature, so treat them as always-on instead of disabling them
++       * during long enroll or verify sessions. Keep this after the feature
++       * auto-initialization above so it cannot suppress the capability bits
++       * derived from the driver's vfuncs. */
++      if (cls->temp_hot_seconds == 0)
++        {
++          cls->temp_hot_seconds = -1;
++          cls->temp_cold_seconds = -1;
++          cls->features |= FP_DEVICE_FEATURE_ALWAYS_ON;
++        }
++
+       shared_modules = g_list_prepend (shared_modules,
+                                        g_steal_pointer (&module));
+     }

@@ -1,0 +1,7 @@
+# Local shallow clone of the upstream third-party toolkit (has its own .git)
+controlvault-toolkit/
+
+# Build artifacts
+*.so
+*.o
+build/
